@@ -61,24 +61,26 @@ class DatabaseSeeder extends Seeder
         Promo::create(['promo_code' => 'HEMAT10', 'discount_percentage' => 10, 'valid_until' => '2026-12-31']);
         Promo::create(['promo_code' => 'DESEMBER15', 'discount_percentage' => 15, 'valid_until' => '2026-12-31']);
 
-        // Riwayat transaksi 14 hari terakhir untuk laporan pendapatan
+        // Riwayat transaksi 30 hari terakhir untuk laporan pendapatan
         $flow = ['diterima', 'dicuci', 'disetrika', 'siap diambil', 'selesai'];
         $methods = [$tunai, $bca, $qris];
         $names = array_keys($svc);
         mt_srand(7);
         $seq = [];
-        for ($d = 14; $d >= 1; $d--) {
+        for ($d = 30; $d >= 1; $d--) {
             $day = Carbon::today()->subDays($d)->setTime(9, 0);
-            for ($k = 0; $k < mt_rand(2, 4); $k++) {
+            for ($k = 0, $n = mt_rand(3, 5); $k < $n; $k++) {
                 $s = $svc[$names[mt_rand(0, 5)]];
                 $qty = $s->unit === 'kg' ? mt_rand(20, 70) / 10 : mt_rand(1, 3);
                 $sub = $qty * $s->price_per_unit;
-                $cust = $customers[mt_rand(0, 2)];
+                // Rina pelanggan paling sering (untuk contoh poin member)
+                $cust = $customers[mt_rand(0, 9) < 5 ? 0 : mt_rand(1, 2)];
                 $online = mt_rand(0, 1) === 1;
                 $fee = $online ? 5000 : 0;
                 $key = $day->format('ymd');
                 $seq[$key] = ($seq[$key] ?? 0) + 1;
                 $at = $day->copy()->addMinutes($k * 75);
+                $done = fn (int $h) => $at->copy()->addHours($h)->min(now());
                 $o = Order::create([
                     'no_nota' => 'FL-'.$key.'-'.str_pad((string) $seq[$key], 3, '0', STR_PAD_LEFT),
                     'customer_id' => $cust->customer_id, 'handled_by' => $andi->user_id,
@@ -92,13 +94,13 @@ class DatabaseSeeder extends Seeder
                 ]);
                 OrderItem::create(['order_id' => $o->order_id, 'service_id' => $s->service_id, 'quantity_or_weight' => $qty, 'subtotal' => $sub]);
                 foreach ($flow as $i => $st) {
-                    OrderStatusLog::create(['order_id' => $o->order_id, 'status' => $st, 'changed_by' => $andi->user_id, 'timestamp' => $at->copy()->addHours($i * 6)]);
+                    OrderStatusLog::create(['order_id' => $o->order_id, 'status' => $st, 'changed_by' => $andi->user_id, 'timestamp' => $done($i * 6)]);
                 }
                 $m = $methods[mt_rand(0, 2)];
                 Payment::create(['order_id' => $o->order_id, 'method_id' => $m->method_id, 'amount' => $o->total_price,
-                    'verified_by' => $andi->user_id, 'verified_at' => $at->copy()->addHours(20), 'created_at' => $at->copy()->addHours(19)]);
+                    'verified_by' => $andi->user_id, 'verified_at' => $done(20), 'created_at' => $done(19)]);
                 $pts = (int) floor($o->total_price / 10000);
-                PointTransaction::create(['customer_id' => $cust->customer_id, 'order_id' => $o->order_id, 'type' => 'dapat', 'points' => $pts, 'created_at' => $at->copy()->addHours(20)]);
+                PointTransaction::create(['customer_id' => $cust->customer_id, 'order_id' => $o->order_id, 'type' => 'dapat', 'points' => $pts, 'created_at' => $done(20)]);
                 $cust->increment('points', $pts);
                 if (mt_rand(0, 2) > 0) {
                     Rating::create(['order_id' => $o->order_id, 'customer_id' => $cust->customer_id, 'score' => mt_rand(4, 5), 'review_text' => 'Bersih dan wangi.']);
