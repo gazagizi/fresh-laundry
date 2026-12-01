@@ -1,0 +1,33 @@
+# Rahasia & konfigurasi lokal
+.env
+.env.*
+!.env.example
+google-services.json
+GoogleService-Info.plist
+firebase-*.json
+*service-account*.json
+
+# Dokumen besar / pribadi (laporan dikelola terpisah)
+*.pdf
+*.docx
+~$*
+
+# Build & dependensi
+api_laravel/vendor/
+api_laravel/node_modules/
+app_flutter/build/
+app_flutter/.dart_tool/
+
+# Editor & OS
+.idea/
+.vscode/
+Thumbs.db
+
+# Database lokal & berkas rilis Android
+*.sqlite
+*.sqlite3
+*.apk
+*.aab
+*.jks
+*.keystore
+key.properties
