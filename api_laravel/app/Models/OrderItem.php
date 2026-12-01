@@ -21,6 +21,11 @@ class OrderItem extends Model
         return ['quantity_or_weight' => 'float', 'subtotal' => 'float'];
     }
 
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class, 'order_id', 'order_id');
+    }
+
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class, 'service_id', 'service_id');
