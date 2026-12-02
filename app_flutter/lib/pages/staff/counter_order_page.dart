@@ -70,20 +70,14 @@ class _CounterOrderPageState extends State<CounterOrderPage> {
         'promo_code': promo.text.trim().isEmpty ? null : promo.text.trim(),
       });
       if (!mounted) return;
-      await showDialog(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: Text('Order ${o['no_nota']} tersimpan'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            KV('Pelanggan', o['customer']['name']),
-            KV('Total', rupiah(o['total_price']), bold: true),
-            KV('Status bayar', statusLabel(o['payment_status'])),
-          ]),
-          actions: [
-            TextButton(onPressed: () => openReceipt(c, o, share: true), child: const Text('Bagikan nota')),
-            FilledButton(onPressed: () => openReceipt(c, o), child: const Text('Cetak nota')),
-          ],
-        ),
+      await showSuccess(
+        context,
+        'Order ${o['no_nota']} tersimpan',
+        '${o['customer']['name']} · ${rupiah(o['total_price'])} · ${statusLabel(o['payment_status'])}',
+        actions: [
+          TextButton(onPressed: () => openReceipt(context, o, share: true), child: const Text('Bagikan nota')),
+          OutlinedButton(onPressed: () => openReceipt(context, o), child: const Text('Cetak nota')),
+        ],
       );
       setState(() {
         customer = null;
@@ -196,7 +190,7 @@ class _CounterOrderPageState extends State<CounterOrderPage> {
         ]),
       ),
       const SizedBox(height: 8),
-      FilledButton.icon(onPressed: busy ? null : _submit, icon: const Icon(Icons.save_outlined), label: Text(busy ? 'Menyimpan...' : 'Simpan & Cetak Nota')),
+      PressScale(child: FilledButton.icon(onPressed: busy ? null : _submit, icon: const Icon(Icons.save_outlined), label: Text(busy ? 'Menyimpan...' : 'Simpan & Cetak Nota'))),
     ]);
 
     return Scaffold(

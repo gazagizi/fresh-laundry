@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:provider/provider.dart';
+
 import '../../core/api.dart';
+import '../../core/session.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -40,7 +43,9 @@ class _ReportPageState extends State<ReportPage> {
 
   Map<String, String> get _q => {'from': _d.format(range.start), 'to': _d.format(range.end)};
 
-  void _load() => setState(() => _future = ApiClient.instance.get('/reports', _q));
+  void _load() => setState(() {
+      _future = ApiClient.instance.get('/reports', _q);
+    });
 
   Future<void> _export(String format) async {
     try {
@@ -66,6 +71,7 @@ class _ReportPageState extends State<ReportPage> {
           final top = r['top_services'] as List;
           final tx = r['transactions'] as List;
           return PageBody(onRefresh: () async => _load(), children: [
+            GreetingHeader(context.read<Session>().name.split(' ').first),
             Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               for (final m in ['harian', 'bulanan', 'rentang'])
                 ChoiceChip(
@@ -87,10 +93,10 @@ class _ReportPageState extends State<ReportPage> {
             ]),
             const SizedBox(height: 12),
             StatGrid(children: [
-              StatCard('Pendapatan hari ini', rupiah(s['today_revenue']), Icons.today, color: AppColors.secondary),
-              StatCard('Pendapatan bulan ini', rupiah(s['month_revenue']), Icons.calendar_month),
-              StatCard('Jumlah transaksi', '${s['transactions']}', Icons.receipt_long, color: AppColors.warning),
-              StatCard('Rata-rata/transaksi', rupiah(s['average']), Icons.trending_up),
+              StatCard('Pendapatan bulan ini', '', Icons.calendar_month, highlight: true, number: toNum(s['month_revenue']), format: rupiah),
+              StatCard('Pendapatan hari ini', '', Icons.today, color: AppColors.secondary, number: toNum(s['today_revenue']), format: rupiah),
+              StatCard('Jumlah transaksi', '', Icons.receipt_long, color: AppColors.warning, number: toNum(s['transactions']), format: (v) => '${v.round()}'),
+              StatCard('Rata-rata/transaksi', '', Icons.trending_up, number: toNum(s['average']), format: rupiah),
             ]),
             const SizedBox(height: 12),
             LayoutBuilder(builder: (c, box) {
@@ -107,7 +113,7 @@ class _ReportPageState extends State<ReportPage> {
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(radius: 14, backgroundColor: AppColors.primarySoft, child: Text('${i + 1}', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800))),
+                    leading: CircleAvatar(radius: 14, backgroundColor: AppColors.primarySoft, child: Text('${i + 1}', style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600))),
                     title: Text(top[i]['service_name'], style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text('${top[i]['total_order']} order · ${rupiah(top[i]['revenue'])}'),
                   ),
@@ -122,7 +128,9 @@ class _ReportPageState extends State<ReportPage> {
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: DataTable(
+                    showCheckboxColumn: false,
                     headingRowColor: const WidgetStatePropertyAll(AppColors.primarySoft),
+                    headingTextStyle: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.text),
                     columns: const [
                       DataColumn(label: Text('Tanggal')),
                       DataColumn(label: Text('No Nota')),
@@ -132,8 +140,8 @@ class _ReportPageState extends State<ReportPage> {
                       DataColumn(label: Text('Total'), numeric: true),
                     ],
                     rows: [
-                      for (final t in tx.take(100))
-                        DataRow(cells: [
+                      for (final (i, t) in tx.take(100).indexed)
+                        DataRow(color: zebraRow(i), onSelectChanged: (_) {}, cells: [
                           DataCell(Text(tanggal(t['date'], jam: false))),
                           DataCell(Text(t['no_nota'])),
                           DataCell(Text(t['customer'])),
@@ -158,49 +166,86 @@ class _ReportPageState extends State<ReportPage> {
   }
 }
 
-class _Chart extends StatelessWidget {
+/// Grafik batang pendapatan per hari: batang tumbuh dari bawah, hari tanpa transaksi tetap terlihat tipis.
+class _Chart extends StatefulWidget {
   final List daily;
   const _Chart(this.daily);
 
   @override
+  State<_Chart> createState() => _ChartState();
+}
+
+class _ChartState extends State<_Chart> {
+  bool _grown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _grown = true);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final daily = widget.daily;
+    final off = Motion.off(context);
     final values = daily.map((d) => toNum(d['revenue']).toDouble()).toList();
     final maxY = values.isEmpty ? 1.0 : max(values.reduce(max), 1.0) * 1.2;
+    final thin = maxY * 0.015;
     final step = max(1, (daily.length / 7).ceil());
-    return BarChart(BarChartData(
-      maxY: maxY,
-      gridData: FlGridData(drawVerticalLine: false, horizontalInterval: maxY / 4),
-      borderData: FlBorderData(show: false),
-      barTouchData: BarTouchData(
-        touchTooltipData: BarTouchTooltipData(getTooltipItem: (g, gi, rod, ri) => BarTooltipItem(rupiah(rod.toY), const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
-      ),
-      titlesData: FlTitlesData(
-        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        leftTitles: AxisTitles(
-          sideTitles: SideTitles(
-            showTitles: true,
-            reservedSize: 44,
-            interval: maxY / 4,
-            getTitlesWidget: (v, m) => Text(v >= 1000 ? '${(v / 1000).round()}rb' : '${v.round()}', style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+    final show = _grown || off;
+    return BarChart(
+      duration: off ? Duration.zero : Motion.slow,
+      curve: Motion.curve,
+      BarChartData(
+        maxY: maxY,
+        gridData: FlGridData(drawVerticalLine: false, horizontalInterval: maxY / 4, getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.border, strokeWidth: 1, dashArray: [4, 4])),
+        borderData: FlBorderData(show: false),
+        barTouchData: BarTouchData(
+          touchTooltipData: BarTouchTooltipData(
+            getTooltipColor: (_) => AppColors.text,
+            getTooltipItem: (g, gi, rod, ri) => BarTooltipItem(rupiah(values[g.x]), const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
           ),
         ),
-        bottomTitles: AxisTitles(
-          sideTitles: SideTitles(
-            showTitles: true,
-            getTitlesWidget: (v, m) {
-              final i = v.toInt();
-              if (i % step != 0 || i >= daily.length) return const SizedBox.shrink();
-              final d = DateTime.tryParse(daily[i]['date']);
-              return Padding(padding: const EdgeInsets.only(top: 4), child: Text(d == null ? '' : '${d.day}/${d.month}', style: const TextStyle(fontSize: 10, color: AppColors.muted)));
-            },
+        titlesData: FlTitlesData(
+          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 44,
+              interval: maxY / 4,
+              getTitlesWidget: (v, m) => Text(v >= 1000 ? '${(v / 1000).round()}rb' : '${v.round()}', style: const TextStyle(fontSize: 10, color: AppColors.muted)),
+            ),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              getTitlesWidget: (v, m) {
+                final i = v.toInt();
+                if (i % step != 0 || i >= daily.length) return const SizedBox.shrink();
+                final d = DateTime.tryParse(daily[i]['date']);
+                return Padding(padding: const EdgeInsets.only(top: 4), child: Text(d == null ? '' : '${d.day}/${d.month}', style: const TextStyle(fontSize: 10, color: AppColors.muted)));
+              },
+            ),
           ),
         ),
+        barGroups: [
+          for (var i = 0; i < values.length; i++)
+            BarChartGroupData(x: i, barRods: [
+              BarChartRodData(
+                toY: show ? (values[i] > 0 ? values[i] : thin) : 0,
+                width: daily.length > 20 ? 7 : 16,
+                gradient: values[i] > 0
+                    ? const LinearGradient(colors: [AppColors.primaryDark, Color(0xFF38BDF8)], begin: Alignment.bottomCenter, end: Alignment.topCenter)
+                    : null,
+                color: values[i] > 0 ? null : AppColors.border,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(5)),
+              ),
+            ]),
+        ],
       ),
-      barGroups: [
-        for (var i = 0; i < values.length; i++)
-          BarChartGroupData(x: i, barRods: [BarChartRodData(toY: values[i], width: daily.length > 20 ? 6 : 14, color: AppColors.primary, borderRadius: BorderRadius.circular(4))]),
-      ],
-    ));
+    );
   }
 }

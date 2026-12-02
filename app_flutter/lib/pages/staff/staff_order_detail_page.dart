@@ -25,7 +25,9 @@ class _StaffOrderDetailPageState extends State<StaffOrderDetailPage> {
     _load();
   }
 
-  void _load() => setState(() => _future = ApiClient.instance.get('/orders/${widget.orderId}'));
+  void _load() => setState(() {
+      _future = ApiClient.instance.get('/orders/${widget.orderId}');
+    });
 
   Future<void> _run(Future<void> Function() fn) async {
     setState(() => busy = true);

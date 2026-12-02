@@ -26,7 +26,9 @@ class _CustomersPageState extends State<CustomersPage> {
     _load();
   }
 
-  void _load() => setState(() => _future = ApiClient.instance.get('/customers', {'search': search.text.trim()}));
+  void _load() => setState(() {
+      _future = ApiClient.instance.get('/customers', {'search': search.text.trim()});
+    });
 
   Future<void> _form([Map? c]) async {
     final r = await showCustomerForm(context, customer: c);
@@ -62,7 +64,9 @@ class _CustomersPageState extends State<CustomersPage> {
                     child: ConstrainedBox(
                       constraints: BoxConstraints(minWidth: box.maxWidth),
                       child: DataTable(
+                        showCheckboxColumn: false,
                         headingRowColor: const WidgetStatePropertyAll(AppColors.primarySoft),
+                        headingTextStyle: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.text),
                         columns: const [
                           DataColumn(label: Text('Nama')),
                           DataColumn(label: Text('No HP')),
@@ -72,8 +76,8 @@ class _CustomersPageState extends State<CustomersPage> {
                           DataColumn(label: Text('')),
                         ],
                         rows: [
-                          for (final p in list)
-                            DataRow(cells: [
+                          for (final (i, p) in list.indexed)
+                            DataRow(color: zebraRow(i), onSelectChanged: (_) => _form(p), cells: [
                               DataCell(Text(p['name'])),
                               DataCell(Text(p['phone'])),
                               DataCell(Text(p['address'] ?? '-')),
@@ -88,13 +92,13 @@ class _CustomersPageState extends State<CustomersPage> {
                 );
               }
               return Column(children: [
-                for (final p in list)
-                  Padding(
+                for (final (i, p) in list.indexed)
+                  FadeSlideIn(index: i, child: Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: BoxCard(
                       onTap: () => _form(p),
                       child: Row(children: [
-                        const CircleAvatar(backgroundColor: AppColors.primarySoft, child: Icon(Icons.person, color: AppColors.primary)),
+                        const SoftIcon(Icons.person),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -105,7 +109,7 @@ class _CustomersPageState extends State<CustomersPage> {
                         ),
                       ]),
                     ),
-                  ),
+                  )),
               ]);
             }),
             const SizedBox(height: 70),

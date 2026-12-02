@@ -49,7 +49,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 const SizedBox(height: 16),
               ],
-              const Text('Masuk', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+              const Text('Masuk', style: TextStyle(fontFamily: 'Poppins', fontSize: 26, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               const Text('Gunakan akun Fresh Laundry kamu', style: TextStyle(color: AppColors.muted)),
               const SizedBox(height: 24),
@@ -72,9 +72,11 @@ class _LoginPageState extends State<LoginPage> {
                 onFieldSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Masuk'),
+              PressScale(
+                child: FilledButton(
+                  onPressed: _busy ? null : _submit,
+                  child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Masuk'),
+                ),
               ),
               const SizedBox(height: 16),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -96,12 +98,12 @@ class _LoginPageState extends State<LoginPage> {
       body: Row(children: [
         Expanded(
           child: Container(
-            decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: Alignment.topLeft, end: Alignment.bottomRight)),
+            decoration: const BoxDecoration(gradient: AppColors.gradient),
             padding: const EdgeInsets.all(48),
             child: const Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(Icons.local_laundry_service, size: 64, color: Colors.white),
               SizedBox(height: 20),
-              Text('Fresh Laundry', style: TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w800)),
+              Text('Fresh Laundry', style: TextStyle(fontFamily: 'Poppins', color: Colors.white, fontSize: 36, fontWeight: FontWeight.w700)),
               SizedBox(height: 8),
               Text('Pesan, pantau, dan bayar laundry dari satu aplikasi.\nPelanggan, staff, dan pemilik masuk dari halaman yang sama.',
                   style: TextStyle(color: Colors.white70, fontSize: 16, height: 1.5)),

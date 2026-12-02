@@ -41,7 +41,6 @@ dependencies:
   fl_chart: ^1.3.2
   intl: ^0.20.2
   printing: ^5.15.1
-  google_fonts: ^8.2.1
   flutter_localizations:
     sdk: flutter
   share_plus: ^13.3.1
@@ -67,6 +66,20 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Font dibundel sebagai aset (lisensi SIL OFL, lihat assets/fonts/OFL-*.txt)
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

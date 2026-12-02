@@ -22,7 +22,9 @@ class _ServicesPageState extends State<ServicesPage> {
     _load();
   }
 
-  void _load() => setState(() => _future = ApiClient.instance.get('/services', {'all': 1}));
+  void _load() => setState(() {
+      _future = ApiClient.instance.get('/services', {'all': 1});
+    });
 
   Future<void> _form([Map? s]) async {
     final name = TextEditingController(text: s?['service_name']);
@@ -82,13 +84,13 @@ class _ServicesPageState extends State<ServicesPage> {
           future: _future,
           onRetry: _load,
           builder: (list) => PageBody(onRefresh: () async => _load(), children: [
-            for (final s in list as List)
-              Padding(
+            for (final (i, s) in (list as List).indexed)
+              FadeSlideIn(index: i, child: Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: BoxCard(
                   onTap: () => _form(s),
                   child: Row(children: [
-                    Icon(s['category'] == 'kiloan' ? Icons.scale_outlined : Icons.checkroom_outlined, color: s['is_active'] == true ? AppColors.primary : AppColors.muted),
+                    SoftIcon(s['category'] == 'kiloan' ? Icons.scale_outlined : Icons.checkroom_outlined, color: s['is_active'] == true ? AppColors.primary : AppColors.muted, size: 18),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -100,7 +102,7 @@ class _ServicesPageState extends State<ServicesPage> {
                     Switch(value: s['is_active'] == true, onChanged: (v) => _toggle(s, v)),
                   ]),
                 ),
-              ),
+              )),
             const SizedBox(height: 70),
           ]),
         ),

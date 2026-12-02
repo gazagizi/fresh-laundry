@@ -62,7 +62,6 @@ class DatabaseSeeder extends Seeder
         Promo::create(['promo_code' => 'DESEMBER15', 'discount_percentage' => 15, 'valid_until' => '2026-12-31']);
 
         // Riwayat transaksi 30 hari terakhir untuk laporan pendapatan
-        $flow = ['diterima', 'dicuci', 'disetrika', 'siap diambil', 'selesai'];
         $methods = [$tunai, $bca, $qris];
         $names = array_keys($svc);
         mt_srand(7);
@@ -93,8 +92,13 @@ class DatabaseSeeder extends Seeder
                     'order_status' => 'selesai', 'payment_status' => 'lunas', 'created_at' => $at,
                 ]);
                 OrderItem::create(['order_id' => $o->order_id, 'service_id' => $s->service_id, 'quantity_or_weight' => $qty, 'subtotal' => $sub]);
-                foreach ($flow as $i => $st) {
-                    OrderStatusLog::create(['order_id' => $o->order_id, 'status' => $st, 'changed_by' => $andi->user_id, 'timestamp' => $done($i * 6)]);
+                // Alur status sesuai jenis pesanan (online: konfirmasi dulu, lalu diantar kembali)
+                $steps = $online
+                    ? ['menunggu konfirmasi', 'diterima', 'dicuci', 'disetrika', 'siap diantar', 'selesai']
+                    : ['diterima', 'dicuci', 'disetrika', 'siap diambil', 'selesai'];
+                foreach ($steps as $i => $st) {
+                    OrderStatusLog::create(['order_id' => $o->order_id, 'status' => $st,
+                        'changed_by' => $st === 'menunggu konfirmasi' ? $cust->user_id : $andi->user_id, 'timestamp' => $done($i * 5)]);
                 }
                 $m = $methods[mt_rand(0, 2)];
                 Payment::create(['order_id' => $o->order_id, 'method_id' => $m->method_id, 'amount' => $o->total_price,

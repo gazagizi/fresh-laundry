@@ -50,8 +50,8 @@ class _PaymentPageState extends State<PaymentPage> {
       final r = await ApiClient.instance.multipart('/payments', {'order_id': widget.order['order_id'], 'method_id': method!['method_id']},
           fileField: 'proof', fileBytes: proof, fileName: proofName);
       if (mounted) {
-        showMsg(context, r['message']);
-        Navigator.pop(context, true);
+        await showSuccess(context, 'Bukti bayar terkirim', r['message']);
+        if (mounted) Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) showMsg(context, '$e', error: true);
@@ -67,7 +67,9 @@ class _PaymentPageState extends State<PaymentPage> {
       appBar: AppBar(title: const Text('Pembayaran')),
       body: AsyncView<dynamic>(
         future: _future,
-        onRetry: () => setState(() => _future = ApiClient.instance.get('/payment-methods')),
+        onRetry: () => setState(() {
+      _future = ApiClient.instance.get('/payment-methods');
+    }),
         builder: (methods) => PageBody(maxWidth: 640, children: [
           BoxCard(child: Column(children: [KV('No nota', o['no_nota']), KV('Total bayar', rupiah(o['total_price']), bold: true)])),
           const SectionTitle('Metode Pembayaran'),
@@ -138,7 +140,7 @@ class _PaymentPageState extends State<PaymentPage> {
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: proof == null || busy ? null : _send, child: Text(busy ? 'Mengirim...' : 'Kirim Bukti Bayar')),
+            PressScale(child: FilledButton(onPressed: proof == null || busy ? null : _send, child: Text(busy ? 'Mengirim...' : 'Kirim Bukti Bayar'))),
             const SizedBox(height: 6),
             const Text('Setelah dikirim, status bayar menjadi Menunggu Verifikasi sampai dicek staff.', style: TextStyle(color: AppColors.muted, fontSize: 12)),
           ],

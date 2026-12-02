@@ -45,8 +45,8 @@ class _ConfirmWeighPageState extends State<ConfirmWeighPage> {
     try {
       final r = await ApiClient.instance.put('/orders/${widget.orderId}/confirm', {'items': items});
       if (mounted) {
-        showMsg(context, 'Pesanan dikonfirmasi. Harga final ${rupiah(r['total_price'])}.');
-        Navigator.pop(context, true);
+        await showSuccess(context, 'Pesanan dikonfirmasi', 'Harga final ${rupiah(r['total_price'])}. Pelanggan sudah mendapat notifikasi.');
+        if (mounted) Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) showMsg(context, '$e', error: true);
@@ -61,7 +61,7 @@ class _ConfirmWeighPageState extends State<ConfirmWeighPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Konfirmasi & Timbang')),
       body: o == null
-          ? Center(child: error != null ? Text(error!) : const CircularProgressIndicator())
+          ? (error != null ? Center(child: Text(error!)) : const SkeletonPage())
           : PageBody(maxWidth: 720, children: [
               BoxCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -112,7 +112,7 @@ class _ConfirmWeighPageState extends State<ConfirmWeighPage> {
               const Text('Berat dan harga final selalu dari timbangan staff. Perkiraan berat dari pelanggan hanya untuk harga estimasi.',
                   style: TextStyle(color: AppColors.muted, fontSize: 12)),
               const SizedBox(height: 16),
-              FilledButton.icon(onPressed: busy ? null : _confirm, icon: const Icon(Icons.check), label: Text(busy ? 'Menyimpan...' : 'Konfirmasi & Simpan')),
+              PressScale(child: FilledButton.icon(onPressed: busy ? null : _confirm, icon: const Icon(Icons.check), label: Text(busy ? 'Menyimpan...' : 'Konfirmasi & Simpan'))),
             ]),
     );
   }

@@ -23,7 +23,9 @@ class _OrdersPageState extends State<OrdersPage> {
     _load();
   }
 
-  void _load() => setState(() => _future = ApiClient.instance.get('/orders/history', {'tab': tab}));
+  void _load() => setState(() {
+      _future = ApiClient.instance.get('/orders/history', {'tab': tab});
+    });
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +49,8 @@ class _OrdersPageState extends State<OrdersPage> {
             onRetry: _load,
             builder: (list) => PageBody(onRefresh: () async => _load(), children: [
               if ((list as List).isEmpty) EmptyState(tab == 'aktif' ? 'Belum ada pesanan aktif.' : 'Belum ada riwayat pesanan.'),
-              for (final o in list)
-                OrderCard(o, onTap: () async {
+              for (final (i, o) in list.indexed)
+                OrderCard(o, index: i, onTap: () async {
                   await Navigator.push(context, MaterialPageRoute(builder: (_) => OrderDetailPage(orderId: o['order_id'])));
                   _load();
                 }),

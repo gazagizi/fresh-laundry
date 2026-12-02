@@ -25,7 +25,9 @@ class _SettingsPageState extends State<SettingsPage> {
     _load();
   }
 
-  void _load() => setState(() => _future = ApiClient.instance.get('/settings'));
+  void _load() => setState(() {
+      _future = ApiClient.instance.get('/settings');
+    });
 
   Future<(Uint8List, String)?> _pickImage() async {
     final f = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1600);

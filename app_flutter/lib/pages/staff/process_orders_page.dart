@@ -43,7 +43,9 @@ class _ProcessOrdersPageState extends State<ProcessOrdersPage> {
     _load();
   }
 
-  void _load() => setState(() => _future = ApiClient.instance.get('/orders', {'status': status, 'search': search.text.trim()}));
+  void _load() => setState(() {
+      _future = ApiClient.instance.get('/orders', {'status': status, 'search': search.text.trim()});
+    });
 
   Future<void> _open(Map o) async {
     await Navigator.push(
@@ -67,13 +69,12 @@ class _ProcessOrdersPageState extends State<ProcessOrdersPage> {
           final sum = d['summary'];
           final list = d['data'] as List;
           return PageBody(onRefresh: () async => _load(), children: [
-            Text('${tanggal(DateTime.now().toIso8601String(), jam: false)} · Halo, $name', style: const TextStyle(color: AppColors.muted)),
-            const SizedBox(height: 12),
+            GreetingHeader(name),
             StatGrid(children: [
-              StatCard('Menunggu konfirmasi', '${sum['menunggu_konfirmasi']}', Icons.pending_actions, color: AppColors.warning),
-              StatCard('Sedang diproses', '${sum['diproses']}', Icons.local_laundry_service),
-              StatCard('Siap diambil/diantar', '${sum['siap']}', Icons.inventory_2_outlined, color: AppColors.secondary),
-              StatCard('Menunggu verifikasi', '${sum['menunggu_verifikasi']}', Icons.receipt_outlined, color: AppColors.warning),
+              StatCard('Menunggu konfirmasi', '', Icons.pending_actions, highlight: true, number: toNum(sum['menunggu_konfirmasi']), format: (v) => '${v.round()}'),
+              StatCard('Sedang diproses', '', Icons.local_laundry_service, number: toNum(sum['diproses']), format: (v) => '${v.round()}'),
+              StatCard('Siap diambil/diantar', '', Icons.inventory_2_outlined, color: AppColors.secondary, number: toNum(sum['siap']), format: (v) => '${v.round()}'),
+              StatCard('Menunggu verifikasi', '', Icons.receipt_outlined, color: AppColors.warning, number: toNum(sum['menunggu_verifikasi']), format: (v) => '${v.round()}'),
             ]),
             const SizedBox(height: 14),
             TextField(
@@ -104,7 +105,7 @@ class _ProcessOrdersPageState extends State<ProcessOrdersPage> {
             ),
             const SizedBox(height: 10),
             if (list.isEmpty) const EmptyState('Tidak ada pesanan.'),
-            for (final o in list) OrderCard(o, showCustomer: true, onTap: () => _open(o)),
+            for (final (i, o) in list.indexed) OrderCard(o, index: i, showCustomer: true, onTap: () => _open(o)),
           ]);
         },
       ),

@@ -26,7 +26,9 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     _load();
   }
 
-  void _load() => setState(() => _future = ApiClient.instance.get('/orders/${widget.orderId}'));
+  void _load() => setState(() {
+      _future = ApiClient.instance.get('/orders/${widget.orderId}');
+    });
 
   Future<void> _cancel(Map o) async {
     if (!await confirmDialog(context, 'Batalkan pesanan?', 'Pesanan ${o['no_nota']} akan dibatalkan. Potongan poin yang dipakai akan dikembalikan.', ok: 'Batalkan')) return;

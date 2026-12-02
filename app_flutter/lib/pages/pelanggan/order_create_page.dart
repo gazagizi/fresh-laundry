@@ -89,8 +89,8 @@ class _OrderCreatePageState extends State<OrderCreatePage> {
       };
       final r = await ApiClient.instance.post('/orders', body);
       if (mounted) {
-        showMsg(context, 'Pesanan ${r['no_nota']} terkirim. Menunggu konfirmasi staff.');
-        Navigator.pop(context, r);
+        await showSuccess(context, 'Pesanan terkirim', 'Pesanan ${r['no_nota']} menunggu konfirmasi staff.');
+        if (mounted) Navigator.pop(context, r);
       }
     } catch (e) {
       if (mounted) showMsg(context, '$e', error: true);
@@ -132,7 +132,7 @@ class _OrderCreatePageState extends State<OrderCreatePage> {
           if (step > 0) Expanded(child: OutlinedButton(onPressed: () => setState(() => step--), child: const Text('Kembali'))),
           if (step > 0) const SizedBox(width: 12),
           Expanded(
-            child: FilledButton(
+            child: PressScale(child: FilledButton(
               onPressed: !_canNext || busy
                   ? null
                   : () {
@@ -144,7 +144,7 @@ class _OrderCreatePageState extends State<OrderCreatePage> {
                       }
                     },
               child: Text(step < 2 ? 'Lanjut' : (busy ? 'Mengirim...' : 'Kirim Pesanan')),
-            ),
+            )),
           ),
         ]),
       ]),

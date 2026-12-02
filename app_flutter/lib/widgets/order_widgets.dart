@@ -11,22 +11,21 @@ class OrderCard extends StatelessWidget {
   final Map o;
   final VoidCallback onTap;
   final bool showCustomer;
-  const OrderCard(this.o, {super.key, required this.onTap, this.showCustomer = false});
+  final int index;
+  const OrderCard(this.o, {super.key, required this.onTap, this.showCustomer = false, this.index = 0});
 
   @override
   Widget build(BuildContext context) {
     final items = (o['items'] as List).map((i) => i['service_name']).join(', ');
     final price = o['is_final_price'] == true ? rupiah(o['total_price']) : 'Estimasi ${rupiah(o['total_price'])}';
-    return Padding(
+    return FadeSlideIn(
+      index: index,
+      child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: BoxCard(
         onTap: onTap,
         child: Row(children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(10)),
-            child: Icon(o['order_type'] == 'online' ? Icons.delivery_dining : Icons.storefront, color: AppColors.primary),
-          ),
+          SoftIcon(o['order_type'] == 'online' ? Icons.delivery_dining : Icons.storefront, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -40,10 +39,15 @@ class OrderCard extends StatelessWidget {
               ]),
               const SizedBox(height: 4),
               Text(items, style: const TextStyle(color: AppColors.muted, fontSize: 13), maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text('$price · ${statusLabel(o['payment_status'])}', style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+              const SizedBox(height: 6),
+              Row(children: [
+                Expanded(child: Text(price, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
+                StatusBadge(o['payment_status']),
+              ]),
             ]),
           ),
         ]),
+      ),
       ),
     );
   }
@@ -72,14 +76,22 @@ class StatusTimeline extends StatelessWidget {
             final done = log != null;
             final last = i == steps.length - 1;
             final color = steps[i] == 'dibatalkan' ? AppColors.error : (done ? AppColors.primary : AppColors.border);
-            return IntrinsicHeight(
+            return FadeSlideIn(
+              index: i,
+              child: IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Column(children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(color: done ? color : Colors.white, shape: BoxShape.circle, border: Border.all(color: color, width: 2)),
-                    child: done ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: Motion.off(c) ? 1 : 0.4, end: 1),
+                    duration: Motion.slow,
+                    curve: Curves.easeOutBack,
+                    builder: (_, t, child) => Transform.scale(scale: t, child: child),
+                    child: Container(
+                      width: 22,
+                      height: 22,
+                      decoration: BoxDecoration(color: done ? color : Colors.white, shape: BoxShape.circle, border: Border.all(color: color, width: 2)),
+                      child: done ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
+                    ),
                   ),
                   if (!last) Expanded(child: Container(width: 2, color: done ? color : AppColors.border)),
                 ]),
@@ -96,6 +108,7 @@ class StatusTimeline extends StatelessWidget {
                   ),
                 ),
               ]),
+              ),
             );
           }),
       ],

@@ -25,15 +25,17 @@ class _PointsPageState extends State<PointsPage> {
     _load();
   }
 
-  void _load() => setState(() => _future = ApiClient.instance.get('/points'));
+  void _load() => setState(() {
+      _future = ApiClient.instance.get('/points');
+    });
 
   Future<void> _redeem(Map r) async {
     if (!await confirmDialog(context, 'Tukar poin?', 'Tukar ${r['points_required']} poin dengan ${r['reward_name']}? Potongan dipakai otomatis di pesanan berikutnya.', ok: 'Tukar')) return;
     try {
       final res = await ApiClient.instance.post('/points/redeem', {'reward_id': r['reward_id']});
       if (mounted) {
-        showMsg(context, res['message']);
         context.read<Session>().refresh();
+        await showSuccess(context, 'Penukaran berhasil', res['message']);
       }
       _load();
     } catch (e) {
@@ -55,12 +57,13 @@ class _PointsPageState extends State<PointsPage> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]),
+                gradient: AppColors.gradient,
+                boxShadow: const [BoxShadow(color: Color(0x330284C7), blurRadius: 18, offset: Offset(0, 8))],
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('Saldo Poin', style: TextStyle(color: Colors.white70)),
-                Text('$bal poin', style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800)),
+                CountUp(bal, format: (v) => '${v.round()} poin', style: const TextStyle(fontFamily: 'Poppins', color: Colors.white, fontSize: 32, fontWeight: FontWeight.w700)),
                 Text('Dapat 1 poin setiap belanja ${rupiah(d['rupiah_per_point'])}. Poin masuk saat pesanan Lunas.',
                     style: const TextStyle(color: Colors.white70, fontSize: 12)),
               ]),
@@ -78,12 +81,12 @@ class _PointsPageState extends State<PointsPage> {
               ),
             ],
             const SectionTitle('Katalog Penukaran'),
-            for (final r in d['catalog'] as List)
-              Padding(
+            for (final (i, r) in (d['catalog'] as List).indexed)
+              FadeSlideIn(index: i, child: Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: BoxCard(
                   child: Row(children: [
-                    const Icon(Icons.card_giftcard, color: AppColors.primary),
+                    const SoftIcon(Icons.card_giftcard),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -96,7 +99,7 @@ class _PointsPageState extends State<PointsPage> {
                         : Text('Kurang ${toNum(r['points_required']) - bal}', style: const TextStyle(color: AppColors.muted)),
                   ]),
                 ),
-              ),
+              )),
             const SectionTitle('Riwayat Poin'),
             Wrap(spacing: 8, children: [
               for (final f in ['semua', 'dapat', 'tukar'])

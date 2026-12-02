@@ -22,7 +22,9 @@ class _VerifyPaymentsPageState extends State<VerifyPaymentsPage> {
     _load();
   }
 
-  void _load() => setState(() => _future = ApiClient.instance.get('/payments', {'status': 'menunggu'}));
+  void _load() => setState(() {
+      _future = ApiClient.instance.get('/payments', {'status': 'menunggu'});
+    });
 
   Future<void> _review(Map p) async {
     final note = TextEditingController();
@@ -76,8 +78,8 @@ class _VerifyPaymentsPageState extends State<VerifyPaymentsPage> {
             const Text('Bukti pembayaran transfer/QRIS yang menunggu dicek', style: TextStyle(color: AppColors.muted)),
             const SizedBox(height: 10),
             if ((list as List).isEmpty) const EmptyState('Tidak ada bukti bayar yang menunggu.', icon: Icons.fact_check_outlined),
-            for (final p in list)
-              Padding(
+            for (final (i, p) in list.indexed)
+              FadeSlideIn(index: i, child: Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: BoxCard(
                   onTap: () => _review(p),
@@ -97,7 +99,7 @@ class _VerifyPaymentsPageState extends State<VerifyPaymentsPage> {
                     const StatusBadge('menunggu verifikasi', label: 'Menunggu'),
                   ]),
                 ),
-              ),
+              )),
           ]),
         ),
       );

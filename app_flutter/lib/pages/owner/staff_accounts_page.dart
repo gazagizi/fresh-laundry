@@ -21,7 +21,9 @@ class _StaffAccountsPageState extends State<StaffAccountsPage> {
     _load();
   }
 
-  void _load() => setState(() => _future = ApiClient.instance.get('/staff'));
+  void _load() => setState(() {
+      _future = ApiClient.instance.get('/staff');
+    });
 
   Future<void> _form([Map? s]) async {
     final name = TextEditingController(text: s?['name']);
@@ -80,8 +82,8 @@ class _StaffAccountsPageState extends State<StaffAccountsPage> {
           onRetry: _load,
           builder: (list) => PageBody(onRefresh: () async => _load(), children: [
             if ((list as List).isEmpty) const EmptyState('Belum ada akun staff.'),
-            for (final s in list)
-              Padding(
+            for (final (i, s) in list.indexed)
+              FadeSlideIn(index: i, child: Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: BoxCard(
                   onTap: () => _form(s),
@@ -98,7 +100,7 @@ class _StaffAccountsPageState extends State<StaffAccountsPage> {
                     Switch(value: s['is_active'] == true, onChanged: (v) => _toggle(s, v)),
                   ]),
                 ),
-              ),
+              )),
             const SizedBox(height: 70),
           ]),
         ),

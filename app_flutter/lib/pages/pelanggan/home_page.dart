@@ -53,7 +53,7 @@ class _HomePageState extends State<HomePage> {
     final s = context.watch<Session>();
     return Scaffold(
       appBar: AppBar(
-        title: Text('Halo, ${s.name.split(' ').first}'),
+        title: const Text('Beranda'),
         actions: [
           FutureBuilder<List>(
             future: _future,
@@ -78,14 +78,14 @@ class _HomePageState extends State<HomePage> {
           final services = d[1] as List;
           final promos = d[2] as List;
           return PageBody(onRefresh: () async => _load(), children: [
-            const Text('Mau cuci apa hari ini?', style: TextStyle(color: AppColors.muted)),
-            const SizedBox(height: 12),
+            GreetingHeader(s.name.split(' ').first, subtitle: 'Mau cuci apa hari ini?'),
             StatGrid(children: [
-              StatCard('Poin member', '${s.user?['customer']?['points'] ?? 0} poin', Icons.stars, color: AppColors.warning),
-              StatCard('Pesanan aktif', '${active.length}', Icons.local_laundry_service),
+              StatCard('Poin member', '', Icons.stars,
+                  highlight: true, number: toNum(s.user?['customer']?['points']), format: (v) => '${v.round()} poin'),
+              StatCard('Pesanan aktif', '', Icons.local_laundry_service, number: active.length, format: (v) => '${v.round()}'),
             ]),
             const SizedBox(height: 14),
-            FilledButton.icon(onPressed: _openOrder, icon: const Icon(Icons.add), label: const Text('Pesan Laundry')),
+            PressScale(child: FilledButton.icon(onPressed: _openOrder, icon: const Icon(Icons.add), label: const Text('Pesan Laundry'))),
             if (promos.isNotEmpty) ...[
               const SectionTitle('Promo'),
               SizedBox(
@@ -100,24 +100,27 @@ class _HomePageState extends State<HomePage> {
             ],
             SectionTitle('Pesanan Aktif', trailing: active.isEmpty ? null : Text('${active.length} pesanan', style: const TextStyle(color: AppColors.muted))),
             if (active.isEmpty) const EmptyState('Belum ada pesanan aktif.', icon: Icons.local_laundry_service_outlined),
-            for (final o in active.take(3))
-              OrderCard(o, onTap: () async {
+            for (final (i, o) in active.take(3).indexed)
+              OrderCard(o, index: i, onTap: () async {
                 await Navigator.push(context, MaterialPageRoute(builder: (_) => OrderDetailPage(orderId: o['order_id'])));
                 _load();
               }),
             const SectionTitle('Layanan & Harga'),
-            for (final sv in services)
-              Padding(
+            for (final (i, sv) in services.indexed)
+              FadeSlideIn(
+                index: i,
+                child: Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: BoxCard(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   child: Row(children: [
-                    Icon(sv['category'] == 'kiloan' ? Icons.scale_outlined : Icons.checkroom_outlined, color: AppColors.primary),
+                    SoftIcon(sv['category'] == 'kiloan' ? Icons.scale_outlined : Icons.checkroom_outlined, size: 18),
                     const SizedBox(width: 12),
                     Expanded(child: Text(sv['service_name'], style: const TextStyle(fontWeight: FontWeight.w600))),
                     Text('${rupiah(sv['price_per_unit'])} / ${sv['unit']}', style: const TextStyle(color: AppColors.muted)),
                   ]),
                 ),
+              ),
               ),
           ]);
         },
