@@ -45,7 +45,16 @@ class FcmService
                         'token' => $token,
                         'notification' => ['title' => $title, 'body' => $body],
                         'data' => (object) array_map('strval', $data),
-                        'android' => ['priority' => 'high'],
+                        // Channel prioritas tinggi supaya muncul sebagai banner, juga saat aplikasi ditutup
+                        'android' => [
+                            'priority' => 'high',
+                            'notification' => [
+                                'channel_id' => 'pesanan',
+                                'sound' => 'default',
+                                'notification_priority' => 'PRIORITY_HIGH',
+                                'default_vibrate_timings' => true,
+                            ],
+                        ],
                     ],
                 ]);
 
@@ -56,6 +65,8 @@ class FcmService
             }
             if ($res->failed()) {
                 Log::warning('FCM gagal', ['status' => $res->status(), 'code' => $code]);
+            } else {
+                Log::info('FCM terkirim', ['pesan' => $body]);
             }
 
             return [$res->status(), $res->json() ?? []];

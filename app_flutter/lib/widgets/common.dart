@@ -69,7 +69,8 @@ class AsyncView<T> extends StatelessWidget {
       future: future,
       builder: (c, s) {
         Widget child;
-        if (s.connectionState != ConnectionState.done) {
+        // Saat memuat ulang otomatis, data lama tetap tampil (tidak berkedip ke skeleton)
+        if (s.connectionState != ConnectionState.done && !s.hasData) {
           child = const SkeletonPage(key: ValueKey('loading'));
         } else if (s.hasError) {
           child = Center(

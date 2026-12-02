@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
+import '../../core/live.dart';
 import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
@@ -15,7 +16,10 @@ class PointsPage extends StatefulWidget {
   State<PointsPage> createState() => _PointsPageState();
 }
 
-class _PointsPageState extends State<PointsPage> {
+class _PointsPageState extends State<PointsPage> with AutoRefresh<PointsPage> {
+  @override
+  void autoRefresh() => _load();
+
   Future<dynamic>? _future;
   String filter = 'semua';
 

@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
+import '../../core/live.dart';
 import '../../core/session.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -21,7 +22,10 @@ class ReportPage extends StatefulWidget {
   State<ReportPage> createState() => _ReportPageState();
 }
 
-class _ReportPageState extends State<ReportPage> {
+class _ReportPageState extends State<ReportPage> with AutoRefresh<ReportPage> {
+  @override
+  void autoRefresh() => _load();
+
   String mode = 'bulanan';
   late DateTimeRange range;
   Future<dynamic>? _future;

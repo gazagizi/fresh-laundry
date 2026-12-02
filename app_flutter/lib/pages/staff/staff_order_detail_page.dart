@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
+import '../../core/live.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -15,7 +16,10 @@ class StaffOrderDetailPage extends StatefulWidget {
   State<StaffOrderDetailPage> createState() => _StaffOrderDetailPageState();
 }
 
-class _StaffOrderDetailPageState extends State<StaffOrderDetailPage> {
+class _StaffOrderDetailPageState extends State<StaffOrderDetailPage> with AutoRefresh<StaffOrderDetailPage> {
+  @override
+  void autoRefresh() => _load();
+
   Future<dynamic>? _future;
   bool busy = false;
 

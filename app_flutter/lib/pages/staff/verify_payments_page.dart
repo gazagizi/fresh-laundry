@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
+import '../../core/live.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -13,7 +14,10 @@ class VerifyPaymentsPage extends StatefulWidget {
   State<VerifyPaymentsPage> createState() => _VerifyPaymentsPageState();
 }
 
-class _VerifyPaymentsPageState extends State<VerifyPaymentsPage> {
+class _VerifyPaymentsPageState extends State<VerifyPaymentsPage> with AutoRefresh<VerifyPaymentsPage> {
+  @override
+  void autoRefresh() => _load();
+
   Future<dynamic>? _future;
 
   @override

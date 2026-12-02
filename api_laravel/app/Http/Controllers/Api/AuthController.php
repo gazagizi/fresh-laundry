@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -63,8 +64,23 @@ class AuthController extends Controller
         // Satu perangkat hanya terhubung ke satu sesi login
         $current::where('fcm_token', $data['token'])->where('id', '!=', $current->id)->update(['fcm_token' => null]);
         $current->forceFill(['fcm_token' => $data['token']])->save();
+        Log::info('FCM token tersimpan', ['user' => $request->user()->name, 'sesi' => $current->id]);
 
         return response()->json(['message' => 'Token notifikasi tersimpan.']);
+    }
+
+    /** Catat kegagalan pendaftaran notifikasi dari HP (izin ditolak, token gagal dibuat, dll). */
+    public function fcmStatus(Request $request)
+    {
+        $data = $request->validate(['stage' => 'required|string|max:30', 'error' => 'nullable|string|max:1000']);
+        Log::warning('FCM perangkat gagal', [
+            'user' => $request->user()->name,
+            'tahap' => $data['stage'],
+            'error' => $data['error'] ?? null,
+            'perangkat' => substr((string) $request->userAgent(), 0, 120),
+        ]);
+
+        return response()->json(['message' => 'Tercatat.']);
     }
 
     public function logout(Request $request)

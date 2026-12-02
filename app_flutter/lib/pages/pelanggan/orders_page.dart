@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
+import '../../core/live.dart';
 import '../../widgets/common.dart';
 import '../../widgets/order_widgets.dart';
 import 'order_detail_page.dart';
@@ -13,7 +14,10 @@ class OrdersPage extends StatefulWidget {
   State<OrdersPage> createState() => _OrdersPageState();
 }
 
-class _OrdersPageState extends State<OrdersPage> {
+class _OrdersPageState extends State<OrdersPage> with AutoRefresh<OrdersPage> {
+  @override
+  void autoRefresh() => _load();
+
   String tab = 'aktif';
   Future<dynamic>? _future;
 

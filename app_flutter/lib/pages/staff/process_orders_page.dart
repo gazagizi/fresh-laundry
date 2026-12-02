@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
+import '../../core/live.dart';
 import '../../core/format.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
@@ -20,7 +21,10 @@ class ProcessOrdersPage extends StatefulWidget {
   State<ProcessOrdersPage> createState() => _ProcessOrdersPageState();
 }
 
-class _ProcessOrdersPageState extends State<ProcessOrdersPage> {
+class _ProcessOrdersPageState extends State<ProcessOrdersPage> with AutoRefresh<ProcessOrdersPage> {
+  @override
+  void autoRefresh() => _load();
+
   static const filters = {
     'aktif': 'Semua aktif',
     'menunggu konfirmasi': 'Menunggu Konfirmasi',
