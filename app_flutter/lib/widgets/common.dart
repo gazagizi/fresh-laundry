@@ -345,21 +345,27 @@ class _RoleShellState extends State<RoleShell> {
 
   Widget _pages(BuildContext context) {
     final d = Motion.off(context) ? Duration.zero : Motion.normal;
-    return Stack(children: [
+    // Halaman aktif selalu digambar paling atas. Animasi fade tidak boleh berada di dalam TickerMode
+    // yang dimatikan, karena fade-out halaman lama akan ikut berhenti dan menutupi halaman baru.
+    final order = [
       for (var i = 0; i < widget.items.length; i++)
-        if (_visited.contains(i))
-          IgnorePointer(
+        if (_visited.contains(i) && i != index) i,
+      index,
+    ];
+    return Stack(children: [
+      for (final i in order)
+        KeyedSubtree(
+          key: ValueKey('page-$i'),
+          child: IgnorePointer(
             ignoring: i != index,
-            child: TickerMode(
-              enabled: i == index,
-              child: AnimatedOpacity(
-                opacity: i == index ? 1 : 0,
-                duration: d,
-                curve: Motion.curve,
-                child: Offstage(offstage: false, child: widget.items[i].page),
-              ),
+            child: AnimatedOpacity(
+              opacity: i == index ? 1 : 0,
+              duration: d,
+              curve: Motion.curve,
+              child: TickerMode(enabled: i == index, child: widget.items[i].page),
             ),
           ),
+        ),
     ]);
   }
 
