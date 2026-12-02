@@ -31,3 +31,6 @@ Thumbs.db
 *.jks
 *.keystore
 key.properties
+
+# File sementara (screenshot, profil browser, hasil uji)
+_tmp/
