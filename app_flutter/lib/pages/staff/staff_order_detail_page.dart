@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
@@ -108,7 +109,7 @@ class _StaffOrderDetailPageState extends State<StaffOrderDetailPage> with AutoRe
                 ],
                 const SizedBox(height: 10),
                 Row(children: [
-                  Expanded(child: OutlinedButton.icon(onPressed: () => openReceipt(context, o), icon: const Icon(Icons.print_outlined), label: const Text('Cetak / PDF'))),
+                  Expanded(child: OutlinedButton.icon(onPressed: () => openReceipt(context, o), icon: Icon(kIsWeb ? Icons.print_outlined : Icons.receipt_long_outlined), label: Text(kIsWeb ? 'Cetak / PDF' : 'Lihat Nota'))),
                   const SizedBox(width: 10),
                   Expanded(child: OutlinedButton.icon(onPressed: () => openReceipt(context, o, share: true), icon: const Icon(Icons.share_outlined), label: const Text('Bagikan'))),
                 ]),

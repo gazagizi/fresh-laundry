@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
@@ -76,7 +77,7 @@ class _CounterOrderPageState extends State<CounterOrderPage> {
         '${o['customer']['name']} · ${rupiah(o['total_price'])} · ${statusLabel(o['payment_status'])}',
         actions: [
           TextButton(onPressed: () => openReceipt(context, o, share: true), child: const Text('Bagikan nota')),
-          OutlinedButton(onPressed: () => openReceipt(context, o), child: const Text('Cetak nota')),
+          OutlinedButton(onPressed: () => openReceipt(context, o), child: Text(kIsWeb ? 'Cetak nota' : 'Lihat nota')),
         ],
       );
       setState(() {
