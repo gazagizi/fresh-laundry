@@ -12,4 +12,7 @@ return [
 
     // Batas unggah gambar bukti bayar / QRIS (KB)
     'max_upload_kb' => 2048,
+
+    // Kunci service account Firebase untuk push notification (FCM, hanya Android)
+    'fcm_credentials' => env('FCM_CREDENTIALS', storage_path('app/firebase/firebase-adminsdk.json')),
 ];

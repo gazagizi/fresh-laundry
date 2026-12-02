@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'push.dart';
 
 class Session extends ChangeNotifier {
   Map<String, dynamic>? user;
@@ -19,6 +20,7 @@ class Session extends ChangeNotifier {
       ApiClient.instance.token = token;
       try {
         user = Map<String, dynamic>.from(await ApiClient.instance.get('/me'));
+        Push.register();
       } catch (_) {
         await _clear(notify: false);
       }
@@ -55,6 +57,7 @@ class Session extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('token', res['token']);
     notifyListeners();
+    Push.register();
   }
 
   Future<void> _clear({bool notify = true}) async {

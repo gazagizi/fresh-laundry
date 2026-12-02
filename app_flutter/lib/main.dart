@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
+import 'core/push.dart';
 import 'core/session.dart';
 import 'core/theme.dart';
 import 'pages/auth/login_page.dart';
@@ -13,6 +14,7 @@ import 'pages/staff/staff_shell.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID');
+  await Push.init();
   final session = Session();
   runApp(ChangeNotifierProvider.value(value: session, child: const FreshLaundryApp()));
   await session.restore();
@@ -26,6 +28,7 @@ class FreshLaundryApp extends StatelessWidget {
     return MaterialApp(
       title: 'Fresh Laundry',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: Push.messenger,
       theme: buildTheme(),
       locale: const Locale('id', 'ID'),
       supportedLocales: const [Locale('id', 'ID'), Locale('en')],

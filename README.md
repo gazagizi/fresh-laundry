@@ -42,6 +42,21 @@ flutter run -d <id-hp> --dart-define=API_URL=http://<IP-laptop>:8000/api   # HP 
 Untuk HP Android sungguhan, jalankan API dengan `php artisan serve --host=0.0.0.0` dan pastikan HP satu jaringan WiFi dengan laptop.
 Emulator Android otomatis memakai `http://10.0.2.2:8000/api`.
 
+### Push notification (FCM, khusus Android)
+Notifikasi di HP Android dikirim lewat Firebase Cloud Messaging. Di web, notifikasi tetap muncul di menu lonceng. Kedua file berikut berisi kunci, jadi **tidak ikut di-commit**. Minta file ke anggota tim yang mengelola project Firebase:
+- `app_flutter/android/app/google-services.json`
+- `api_laravel/storage/app/firebase/firebase-adminsdk.json` (kunci service account; lokasi lain bisa diatur lewat `FCM_CREDENTIALS` di `.env`)
+
+Token perangkat disimpan per sesi login di tabel bawaan Sanctum `personal_access_tokens` (kolom `fcm_token`), sehingga 13 tabel pada ERD tidak berubah. Saat logout, token ikut terhapus. Tanpa kedua file tersebut aplikasi tetap berjalan, hanya push notification yang tidak terkirim.
+
+### Mencoba di HP Android sungguhan
+1. HP dan laptop tersambung ke WiFi yang sama. Profil jaringan WiFi di laptop diatur ke Private.
+2. Buka port 8000 di Windows Firewall (PowerShell sebagai Administrator):
+   `New-NetFirewallRule -DisplayName "Fresh Laundry API (8000)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private`
+3. Jalankan API: `php artisan serve --host=0.0.0.0 --port=8000`
+4. Build APK dengan IP laptop: `flutter build apk --release --dart-define=API_URL=http://<IP-laptop>:8000/api`
+5. Cek dari browser HP: `http://<IP-laptop>:8000/up` harus menampilkan halaman "Application up", dan `http://<IP-laptop>:8000/api/services` menampilkan `{"message":"Unauthenticated."}`. Kalau halaman gagal dimuat, cek lagi firewall, IP, dan WiFi.
+
 ## Akun contoh (dari seeder)
 Semua akun contoh memakai password `password`.
 

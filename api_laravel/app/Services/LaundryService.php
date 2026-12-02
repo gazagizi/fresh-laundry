@@ -124,14 +124,22 @@ class LaundryService
     {
         if ($userId) {
             Notification::create(['user_id' => $userId, 'order_id' => $orderId, 'message' => $message]);
+            $this->push([$userId], $orderId, $message);
         }
+    }
+
+    /** Push FCM dikirim setelah respons API selesai, jadi tidak memperlambat aplikasi. */
+    private function push(array $userIds, ?string $orderId, string $message): void
+    {
+        defer(fn () => app(FcmService::class)->sendToUsers($userIds, $message, $orderId));
     }
 
     /** Kirim notifikasi ke semua staff dan pemilik yang aktif. */
     public function notifyStaff(?string $orderId, string $message): void
     {
         User::whereIn('role', ['staff', 'pemilik'])->where('is_active', true)->pluck('user_id')
-            ->each(fn ($id) => $this->notify($id, $orderId, $message));
+            ->each(fn ($id) => Notification::create(['user_id' => $id, 'order_id' => $orderId, 'message' => $message]))
+            ->pipe(fn ($ids) => $this->push($ids->all(), $orderId, $message));
     }
 
     /** Tandai lunas lalu tambahkan poin (AB06, AB09). */

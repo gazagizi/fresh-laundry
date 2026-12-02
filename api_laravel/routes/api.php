@@ -21,6 +21,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::put('/me', [AuthController::class, 'updateProfile']);
     Route::put('/me/password', [AuthController::class, 'changePassword']);
+    Route::post('/me/fcm-token', [AuthController::class, 'saveFcmToken']);
     Route::get('/notifications', [AuthController::class, 'notifications']);
     Route::put('/notifications/read', [AuthController::class, 'readNotifications']);
 

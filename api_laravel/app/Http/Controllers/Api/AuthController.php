@@ -54,6 +54,19 @@ class AuthController extends Controller
         return response()->json($this->tokenResponse($user));
     }
 
+    /** Simpan token FCM perangkat Android untuk sesi login ini (push notification). */
+    public function saveFcmToken(Request $request)
+    {
+        $data = $request->validate(['token' => 'required|string|max:255']);
+        $current = $request->user()->currentAccessToken();
+
+        // Satu perangkat hanya terhubung ke satu sesi login
+        $current::where('fcm_token', $data['token'])->where('id', '!=', $current->id)->update(['fcm_token' => null]);
+        $current->forceFill(['fcm_token' => $data['token']])->save();
+
+        return response()->json(['message' => 'Token notifikasi tersimpan.']);
+    }
+
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()?->delete();

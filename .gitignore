@@ -6,6 +6,7 @@ google-services.json
 GoogleService-Info.plist
 firebase-*.json
 *service-account*.json
+*firebase-adminsdk*.json
 
 # Dokumen besar / pribadi (laporan dikelola terpisah)
 *.pdf
