@@ -44,7 +44,7 @@ class FreshLaundryApp extends StatelessWidget {
   }
 }
 
-/// Setelah login, pengguna diarahkan ke halaman sesuai perannya (FR01).
+/// Setelah login, pengguna diarahkan ke halaman sesuai perannya (FR02).
 class RoleGate extends StatelessWidget {
   const RoleGate({super.key});
 

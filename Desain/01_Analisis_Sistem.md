@@ -2,7 +2,7 @@
 
 Dokumen ini jadi dasar pembuatan wireframe, desain UI, dan kode aplikasi.
 Sumber datanya: PRD (`Project Akhir Laundry/01. Perencanaan/PRD-fresh-laundry.md`, terutama **bagian 11 Keputusan Aturan Bisnis**), ERD/Class Diagram revisi (`BAB III .../2. Revisi/_sumber PlantUML`), dan BAB I laporan.
-Status: **v4, 2 Des 2026**. Sudah disamakan dengan revisi setelah konsultasi dosen (dashboard dihapus, use case 16 + 3 extend, FR01–FR20), aturan bisnis final, dan ERD revisi. Pada v4, tukar poin dipindah ke menu Poin, staff tidak punya tombol tolak/batal, dan ongkos menjadi konfigurasi tetap. Kalau ada yang bertentangan, yang dipakai adalah PRD bagian 11 dan BAB III laporan.
+Status: **v5, 8 Des 2026**. Sudah disamakan dengan revisi setelah konsultasi dosen (dashboard dihapus, use case 16 + 3 extend, FR01–FR20), aturan bisnis final, dan ERD revisi. Pada v4, tukar poin dipindah ke menu Poin, staff tidak punya tombol tolak/batal, dan ongkos menjadi konfigurasi tetap. Pada v5 (revisi dosen 8 Des), urutan menjadi Registrasi dulu baru Login: FR01 = registrasi akun, FR02 = login, begitu juga nomor use case 1 dan 2. ID halaman wireframe (W-01 Login, W-02 Registrasi) tidak berubah. Kalau ada yang bertentangan, yang dipakai adalah PRD bagian 11 dan BAB III laporan.
 
 ---
 
@@ -34,8 +34,8 @@ Penomorannya sama dengan BAB III laporan (FR01–FR20). Dashboard tidak lagi men
 
 | Kode | Kebutuhan | Aktor |
 |---|---|---|
-| FR01 | Sistem dapat melakukan login dan menampilkan halaman sesuai peran pengguna | Semua pengguna |
-| FR02 | Sistem dapat melakukan registrasi akun pelanggan | Pelanggan |
+| FR01 | Sistem dapat melakukan registrasi akun pelanggan | Pelanggan |
+| FR02 | Sistem dapat melakukan login dan menampilkan halaman sesuai peran pengguna | Semua pengguna |
 | FR03 | Sistem dapat mengelola akun staff (tambah, nonaktifkan, dan ganti password) | Pemilik |
 | FR04 | Sistem dapat mengelola data pelanggan, termasuk membuatkan akun untuk pelanggan yang datang ke konter | Staff, Pemilik |
 | FR05 | Sistem dapat mengelola layanan dan harga (kiloan dan satuan) | Pemilik |
@@ -94,8 +94,8 @@ Mengikuti Use Case Diagram revisi 27 Nov: **16 use case utama + 3 extend**. Logo
 
 | No | Use Case | Aktor | FR |
 |---|---|---|---|
-| 1 | Login | Semua pengguna | FR01 |
-| 2 | Registrasi Akun | Pelanggan | FR02 |
+| 1 | Registrasi Akun | Pelanggan | FR01 |
+| 2 | Login | Semua pengguna | FR02 |
 | 3 | Pesan Layanan Laundry (extend: **Atur Antar-Jemput**) | Pelanggan | FR07 |
 | 4 | Lacak Status Pesanan (extend: **Batalkan Pesanan**) | Pelanggan | FR10, FR14, FR17 |
 | 5 | Melakukan Pembayaran (extend: **Upload Bukti Bayar**) | Pelanggan | FR11 |
